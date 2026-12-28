@@ -75,7 +75,7 @@ app.get("/api/config/", async (req, res) => {
 app.get("/api/offers", async (req, res) => {
   try {
     const { config } = req;
-    const offers = await getOffersFromConfig(config);
+    const offers = await getOffersFromConfig(config, false);
     if (!offers || offers.length === 0) {
       return res
         .status(404)

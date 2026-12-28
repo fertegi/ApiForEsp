@@ -227,7 +227,7 @@ export function setupUserRoutes(app) {
     const configurations = await getUserConfigurations(user);
 
     const { config } = configurations[0];
-    const offers = await getOffersFromConfig(config);
+    const offers = await getOffersFromConfig(config, true);
     const newsOfTheDay = await getNewsOfTheDay(config);
     res.render("users/profile", {
       user: user,
