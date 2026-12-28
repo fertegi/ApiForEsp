@@ -1,14 +1,19 @@
 meta {
-    name: Search StopIds
-    type: http
-    seq: 7
+  name: Search StopIds
+  type: http
+  seq: 7
 }
 
 get {
   url: {{baseUrl}}/utils/stopIdSearch/{{query}}
-
+  body: none
+  auth: none
 }
 
 headers {
   x-device-id: {{deviceId}}
+}
+
+vars:pre-request {
+  query: alexander
 }

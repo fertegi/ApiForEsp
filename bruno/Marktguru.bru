@@ -1,0 +1,29 @@
+meta {
+  name: Marktguru
+  type: http
+  seq: 1
+}
+
+get {
+  url: https://api.marktguru.de/api/v1/offers/search?as=web&q=Milch&zipCode=19053&limit=5&offset=0
+  body: none
+  auth: inherit
+}
+
+params:query {
+  as: web
+  q: Milch
+  zipCode: 19053
+  limit: 5
+  offset: 0
+}
+
+headers {
+  x-apikey: 8Kk+pmbf7TgJ9nVj2cXeA7P5zBGv8iuutVVMRfOfvNE=
+  x-clientkey: U58nELb/7Kxas7Rc1atVyYT8aYxGr5G6qDFEQhOSyqI=
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}
