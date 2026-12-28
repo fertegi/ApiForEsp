@@ -1,7 +1,9 @@
 import { apiUrls } from "../apiUrls.js";
 import { deviceCached } from "../cacheDecorator.js";
 const re = /<script\stype="application\/json">([\s\S]*?)<\/script>/g;
-const TTL_OFFERS = 6000; // 100 minutes
+// const TTL_OFFERS = 6000; // 100 minutes
+const TTL_OFFERS = 1; // 100 minutes
+const OFFER_LIMITS = 10;
 
 async function getKeys() {
   try {
@@ -43,7 +45,7 @@ async function getClient() {
 
 async function search(query = "", options = {}) {
   const defaultOptions = {
-    limit: 1000,
+    limit: OFFER_LIMITS,
     offset: 0,
     zipCode: 60487,
   };
@@ -74,9 +76,9 @@ async function search(query = "", options = {}) {
   return offers;
 }
 
-export async function searchByConfig(config) {
-  const query = config.keyWord || "coca-cola";
-  const zipCode = config.zipCode || "60487";
+export async function searchByConfig(config, withDetails = false) {
+  const query = config.keyWord || "milch";
+  const zipCode = config.zipCode || 60487;
   let retailers = config.retailers;
   if (typeof retailers === "string") retailers = [retailers];
   if (!Array.isArray(retailers)) retailers = [];
@@ -97,15 +99,21 @@ export async function searchByConfig(config) {
     const key = `${name}|${price}|${retailer}`;
     if (!seenKeys.has(key)) {
       seenKeys.add(key);
-      response.push({
+      let offer = {
         name,
         price,
         retailer,
         description,
         keyword: query,
-        url: `${apiUrls.marktGuruBaseUrl}/offers/${result.id}`,
-        img_url: `https://cdn.marktguru.de/api/v1/offers/${result.id}/images/default/0/small.webp`,
-      });
+      };
+      if (withDetails) {
+        offer = {
+          ...offer,
+          url: `${apiUrls.marktGuruBaseUrl}/offers/${result.id}`,
+          img_url: `https://cdn.marktguru.de/api/v1/offers/${result.id}/images/default/0/small.webp`,
+        };
+      }
+      response.push(offer);
     }
   }
 
@@ -147,14 +155,17 @@ function removeDuplicates(offers) {
   return Object.values(uniqueOffers);
 }
 
-async function _getOffersFromConfig(config) {
+async function _getOffersFromConfig(config, withDetails = false) {
   const { offers: options = {} } = config;
   const { searchKeywords: keyWords = [], retailers = [] } = options;
   const zipCode = (config.location && config.location.zipCode) || "60487";
 
   let offersResults = await Promise.all(
     keyWords.map(async (keyWord) => {
-      const offers = await searchByConfig({ keyWord, retailers, zipCode });
+      const offers = await searchByConfig(
+        { keyWord, retailers, zipCode },
+        withDetails,
+      );
       return offers;
     }),
   );
