@@ -52,23 +52,19 @@ async function fetchNewsFromApi(
 }
 
 async function _getNewsOfTheDay(config = {}) {
-  const newsConfig = config.newsOfTheDay;
-
   // Check if user provided a custom RSS feed URL
-  if (newsConfig.rssFeedUrl) {
+  if (config.rssFeedUrl) {
     // Use RSS feed instead of the news API
-    return removeDuplicateTitles(await fetchRssFeed(newsConfig.rssFeedUrl));
+    return removeDuplicateTitles(await fetchRssFeed(config.rssFeedUrl));
   }
 
   // Otherwise, use the default news API
-  const keywords = Array.isArray(newsConfig.keywords)
-    ? newsConfig.keywords
-    : [];
+  const keywords = Array.isArray(config.keywords) ? config.keywords : [];
   const languages =
-    Array.isArray(newsConfig.languages) && newsConfig.languages.length > 0
-      ? newsConfig.languages
+    Array.isArray(config.languages) && config.languages.length > 0
+      ? config.languages
       : LANGUAGES;
-  const pageSize = newsConfig.pageSize || PAGE_SIZE;
+  const pageSize = config.pageSize || PAGE_SIZE;
   const data = await fetchNewsFromApi(keywords, languages, pageSize);
   console.log(removeDuplicateTitles(data));
   return removeDuplicateTitles(data);

@@ -129,8 +129,9 @@ app.get("/api/quoteOfTheDay", async (req, res) => {
 app.get("/api/newsOfTheDay", async (req, res) => {
   try {
     const { deviceId, config } = req;
+    const newsConfig = config.newsOfTheDay || {};
     const data = await getNewsOfTheDay({
-      ...(config.newsOfTheDay || {}),
+      ...newsConfig,
       deviceId,
     });
     res.json(data);
